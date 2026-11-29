@@ -2,6 +2,8 @@ from sklearn.datasets import load_breast_cancer
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler
+import numpy as np
 #Setting up the data
 data = load_breast_cancer()
 
@@ -26,13 +28,21 @@ X_val, X_test, y_val, y_test = train_test_split(
     stratify=y_temp
 )
 
-X_train = scalar.fit_transform(X_train)
-X_val = scalar.transform(X_val)
-X_test = scalar.transform(X_test)
+X_train_norm = scalar.fit_transform(X_train)
+X_val_norm = scalar.transform(X_val)
+X_test_norm = scalar.transform(X_test)
 
 pca = PCA(n_components=4)
 
-X_train = pca.fit_transform(X_train)
-X_val = pca.transform(X_val)
-X_test = pca.transform(X_test)
+X_train_pca = pca.fit_transform(X_train_norm)
+X_val_pca = pca.transform(X_val_norm)
+X_test_pca = pca.transform(X_test_norm)
 
+angle_scaler = MinMaxScaler(
+    feature_range=(-np.pi, np.pi),
+    clip=True
+)
+
+X_train_angle = angle_scaler.fit_transform(X_train_pca)
+X_val_angle = angle_scaler.transform(X_val_pca)
+X_test_angle = angle_scaler.transform(X_test_pca)
