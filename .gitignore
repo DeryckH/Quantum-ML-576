@@ -1,0 +1,22 @@
+#stupid macbook files
+.DS_Store
+
+#virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+#not sure if this is needed
+# Qiskit & IBM Quantum runtime caches
+# .qiskit/
+# qiskit-ibm.json
+# *.qasm
+# *.qpy
+
+# PennyLane & Catalyst compilation caches
+# __pennylane__/
+# .catalyst/
+
+CLAUDE.md
