@@ -20,3 +20,5 @@ ENV/
 # .catalyst/
 
 CLAUDE.md
+#VQNN training outputs (weights + history json)
+results/
