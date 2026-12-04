@@ -1,3 +1,15 @@
+# Local environments and Python caches
+.DS_Store
+.venv/
+venv/
+env/
+ENV/
+.conda/
 __pycache__/
 *.py[cod]
+
+# Local documentation, credentials, and generated training outputs
+CLAUDE.md
+qiskit-ibm.json
+results/
 weights/

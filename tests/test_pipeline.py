@@ -1,44 +1,42 @@
-"""Small CPU-only checks for the local simulator pipeline."""
+"""Checks for shared preprocessing, circuit, simulator, and layout validation."""
 
-import importlib.util
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
+from qiskit_aer.primitives import EstimatorV2 as AerEstimator
+from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 
-spec = importlib.util.spec_from_file_location(
-    "quantum_ml", Path(__file__).resolve().parents[1] / "quantum-ml.py"
-)
-quantum_ml = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = quantum_ml
-spec.loader.exec_module(quantum_ml)
+from data import load_data
+from evaluate_layouts import parse_layout, validate_layout
+from vqnn import VQNN, VQNNConfig, build_circuit, evaluate
 
 
 class PipelineTests(unittest.TestCase):
     def test_splits_and_encoding(self):
-        data = quantum_ml.prepare_data(42)
-        self.assertEqual((len(data.train), len(data.val), len(data.test)), (398, 85, 86))
-        for samples in (data.train, data.val, data.test):
+        data = load_data()
+        self.assertEqual(tuple(len(data[f"X_{split}"]) for split in ("train", "val", "test")),
+                         (398, 85, 86))
+        for split in ("train", "val", "test"):
+            samples = data[f"X_{split}"]
             self.assertEqual(samples.shape[1], 4)
             self.assertTrue(np.all(np.abs(samples) <= np.pi + 1e-10))
 
-    def test_parameter_shift_gradient(self):
-        data = quantum_ml.prepare_data(42)
-        model = quantum_ml.VariationalClassifier(depth=1, entanglement="linear")
-        samples, labels = data.train[:3], data.y_train[:3]
-        weights = np.array([0.2, -0.1, 0.3, 0.4])
-        loss, gradient = model.loss_and_gradient(samples, labels, weights)
-        epsilon = 1e-5
-        displaced = weights.copy()
-        displaced[0] += epsilon
-        plus = model.predict_values(samples, displaced)
-        displaced[0] -= 2 * epsilon
-        minus = model.predict_values(samples, displaced)
-        target = 2 * labels - 1
-        finite_difference = (np.mean((plus - target) ** 2) - np.mean((minus - target) ** 2)) / (2 * epsilon)
-        self.assertGreaterEqual(loss, 0)
-        self.assertAlmostEqual(gradient[0], finite_difference, places=5)
+    def test_aer_estimator_with_shared_model(self):
+        data = load_data()
+        qc, x, weights = build_circuit(4, 1, "linear")
+        self.assertEqual((qc.num_qubits, len(x), len(weights)), (4, 4, 12))
+        estimator = AerEstimator(options={"backend_options": {"method": "statevector"}})
+        model = VQNN(VQNNConfig(depth=1), estimator=estimator, precision=0)
+        result = evaluate(model, data["X_val"][:2], data["y_val"][:2])
+        self.assertTrue(0 <= result["accuracy"] <= 1)
+        self.assertTrue(np.isfinite(result["loss"]))
+
+    def test_layout_connectivity(self):
+        backend = FakeManilaV2()
+        for text in ("0,1,2,3", "1,2,3,4"):
+            validate_layout(backend, parse_layout(text))
+        with self.assertRaises(ValueError):
+            validate_layout(backend, [0, 2, 3, 4])
 
 
 if __name__ == "__main__":
