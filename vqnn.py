@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import time
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
@@ -196,6 +197,8 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
         "num_quantum_params": model.num_quantum_params,
         "train_loss": [], "val_loss": [], "val_accuracy": [], "epoch_time_s": [],
     }
+    best_score = (-1.0, float("-inf"))
+    best_state = deepcopy(model.state_dict())
     t_start = time.perf_counter()
     for epoch in range(config.epochs):
         model.train()
@@ -216,6 +219,11 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
         history["val_loss"].append(val["loss"])
         history["val_accuracy"].append(val["accuracy"])
         history["epoch_time_s"].append(epoch_time)
+        score = (val["accuracy"], -val["loss"])
+        if score > best_score:
+            best_score = score
+            best_state = deepcopy(model.state_dict())
+            history["best_epoch"] = epoch + 1
         if verbose:
             print(f"[{config.name()}] epoch {epoch + 1:3d}/{config.epochs} "
                   f"train_loss={history['train_loss'][-1]:.4f} "
@@ -223,6 +231,7 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
                   f"({epoch_time:.1f}s)")
 
     history["total_train_time_s"] = time.perf_counter() - t_start
+    model.load_state_dict(best_state)  # freeze validation-selected weights before testing
     return model, history
 
 

@@ -1,24 +1,15 @@
-#stupid macbook files
+# Local environments and Python caches
 .DS_Store
-
-#virtual Environments
 .venv/
 venv/
 env/
 ENV/
 .conda/
+__pycache__/
+*.py[cod]
 
-#not sure if this is needed
-# Qiskit & IBM Quantum runtime caches
-# .qiskit/
-# qiskit-ibm.json
-# *.qasm
-# *.qpy
-
-# PennyLane & Catalyst compilation caches
-# __pennylane__/
-# .catalyst/
-
+# Local documentation, credentials, and generated training outputs
 CLAUDE.md
-#VQNN training outputs (weights + history json)
+qiskit-ibm.json
 results/
+weights/
