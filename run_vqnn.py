@@ -9,7 +9,16 @@ Outputs (in --out, default results/):
     <name>_history.json   per-epoch losses/accuracy/timing + config
     <name>.pt             validation-selected weights (load with vqnn.load_model)
 
+Live training curves go to TensorBoard (--logdir, default runs/):
+    tensorboard --logdir runs        # then open http://localhost:6006
+
 Use --evaluate-test only after selecting configurations on validation data.
+
+Known issue (macOS): qiskit-aer, scikit-learn, and torch each bundle their own
+libomp, and they can conflict at runtime. The run then dies with a segfault
+(exit 139) and "OMP: Error #178: Function pthread_mutex_init failed", even with
+TensorBoard disabled. Limiting OpenMP to one thread in your environment
+(OMP_NUM_THREADS=1) avoids it.
 """
 
 import argparse
@@ -31,6 +40,9 @@ def main():
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", default="results")
+    p.add_argument("--logdir", default="runs",
+                   help="TensorBoard log directory (view live with `tensorboard --logdir runs`); "
+                        "pass '' to disable")
     p.add_argument("--simulator", choices=("aer", "statevector"), default="aer",
                    help="Aer ideal simulator (default), or Qiskit reference statevector")
     p.add_argument("--no-baseline", action="store_true", help="skip classical MLP comparison")
@@ -58,7 +70,8 @@ def main():
             "backend_options": {"method": "statevector"},
             "run_options": {"seed_simulator": config.seed},
         })
-    model, history = train_vqnn(config, data, estimator=estimator, precision=0.0)
+    model, history = train_vqnn(config, data, estimator=estimator, precision=0.0,
+                                log_dir=args.logdir or None)
     history["simulator"] = args.simulator
     print(f"\nSelected epoch {history['best_epoch']}; "
           f"train time {history['total_train_time_s']:.1f}s")
