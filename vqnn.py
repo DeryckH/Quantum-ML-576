@@ -177,12 +177,13 @@ def evaluate(model: VQNN, X, y) -> dict:
 
 
 def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None,
-               precision=None, verbose: bool = True) -> tuple[VQNN, dict]:
+               precision=None, verbose: bool = True, writer=None) -> tuple[VQNN, dict]:
     """Train one configuration. Returns (model, history).
 
     history has per-epoch train_loss, val_loss, val_accuracy, epoch_time_s,
     plus the config and total training time — everything Derek's sweep needs
-    to compare configs on accuracy, convergence, and compute cost.
+    to compare configs on accuracy, convergence, and compute cost. An optional
+    TensorBoard writer receives live metrics and is owned by the caller.
     """
     model = VQNN(config, estimator=estimator, pass_manager=pass_manager,
                  precision=precision)
@@ -224,6 +225,13 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
             best_score = score
             best_state = deepcopy(model.state_dict())
             history["best_epoch"] = epoch + 1
+        if writer is not None:
+            step = epoch + 1
+            writer.add_scalar("loss/train", history["train_loss"][-1], step)
+            writer.add_scalar("loss/val", val["loss"], step)
+            writer.add_scalar("accuracy/val", val["accuracy"], step)
+            writer.add_scalar("time/epoch_s", epoch_time, step)
+            writer.flush()
         if verbose:
             print(f"[{config.name()}] epoch {epoch + 1:3d}/{config.epochs} "
                   f"train_loss={history['train_loss'][-1]:.4f} "
@@ -251,6 +259,6 @@ def load_model(path: str, estimator=None, pass_manager=None, precision=None) -> 
     return model
 
 
-def save_history(history: dict, path: str):
+def save_history(history: dict | list[dict], path: str):
     with open(path, "w") as f:
         json.dump(history, f, indent=2)
