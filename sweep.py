@@ -1,4 +1,4 @@
-"""Run the proposal's VQNN grid and select two configurations on validation data.
+"""Run the proposal's VQNN grid and classical MLP on the same splits.
 
 Default is the full 3 x 2 x 2 grid; training can take a long time on a CPU.
 Each configuration logs live curves to TensorBoard under --logdir (default runs/):
@@ -9,13 +9,14 @@ see the known-issue note in run_vqnn.py.
 """
 
 import argparse
-import json
 from itertools import product
 from pathlib import Path
 
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 
+from classical_mlp import train_mlp
 from data import load_data
+from experiment_logging import experiment_log_dir, log_mlp_results, log_vqnn_test
 from vqnn import VQNNConfig, evaluate, save_history, save_model, train_vqnn
 
 
@@ -33,7 +34,7 @@ def main():
                         help="TensorBoard log directory (view live with `tensorboard --logdir runs`); "
                              "pass '' to disable")
     parser.add_argument("--evaluate-test", action="store_true",
-                        help="evaluate test set for top two only, after validation selection")
+                        help="test the top two VQNNs and the MLP after validation selection")
     args = parser.parse_args()
     if (min(args.depths) < 1 or min(args.learning_rates) <= 0 or args.epochs < 1
             or args.batch_size < 1):
@@ -44,12 +45,13 @@ def main():
         "run_options": {"seed_simulator": args.seed},
     })
     args.out.mkdir(parents=True, exist_ok=True)
+    log_dir = experiment_log_dir(args.logdir, "sweep")
     entries = []
     for depth, entanglement, lr in product(args.depths, args.entanglements, args.learning_rates):
         config = VQNNConfig(depth=depth, entanglement=entanglement, learning_rate=lr,
                             epochs=args.epochs, batch_size=args.batch_size, seed=args.seed)
         model, history = train_vqnn(config, data, estimator=estimator, precision=0,
-                                    log_dir=args.logdir or None)
+                                    log_dir=log_dir)
         best = history["best_epoch"] - 1
         entries.append((history["val_accuracy"][best], -history["val_loss"][best],
                         model, history))
@@ -61,13 +63,18 @@ def main():
     for rank, (accuracy, neg_loss, model, history) in enumerate(entries, 1):
         row = {"rank": rank, "name": history["name"], "best_epoch": history["best_epoch"],
                "val_accuracy": accuracy, "val_loss": -neg_loss,
+               "config": history["config"], "num_quantum_params": history["num_quantum_params"],
                "total_train_time_s": history["total_train_time_s"]}
         if rank <= 2 and args.evaluate_test:
             row["test"] = evaluate(model, data["X_test"], data["y_test"])
+            log_vqnn_test(history, row["test"])
         summary.append(row)
         print(row, flush=True)
-    with (args.out / "sweep_summary.json").open("w") as file:
-        json.dump(summary, file, indent=2)
+    save_history(summary, str(args.out / "sweep_summary.json"))
+    baseline = train_mlp(args.seed, evaluate_test=args.evaluate_test)
+    save_history(baseline, str(args.out / "mlp_baseline.json"))
+    log_mlp_results(log_dir, baseline)
+    print(f"Classical MLP: {baseline}", flush=True)
     print(f"Selected {min(2, len(entries))} configuration(s) on validation data; saved to {args.out}")
 
 

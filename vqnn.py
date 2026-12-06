@@ -251,10 +251,14 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
 
     history["total_train_time_s"] = time.perf_counter() - t_start
     if writer is not None:
+        history["tensorboard_log_dir"] = run_dir
+        best = history["best_epoch"] - 1
         writer.add_hparams(
-            {k: v for k, v in asdict(config).items()},
-            {"hparam/best_val_accuracy": max(history["val_accuracy"]),
-             "hparam/total_train_time_s": history["total_train_time_s"]},
+            {"model": "VQNN", **history["config"]},
+            {"final/val_accuracy": history["val_accuracy"][best],
+             "final/val_loss": history["val_loss"][best],
+             "final/best_epoch": history["best_epoch"],
+             "final/total_train_time_s": history["total_train_time_s"]},
             run_name=".",
         )
         writer.close()
@@ -278,6 +282,6 @@ def load_model(path: str, estimator=None, pass_manager=None, precision=None) -> 
     return model
 
 
-def save_history(history: dict, path: str):
+def save_history(history: dict | list[dict], path: str):
     with open(path, "w") as f:
         json.dump(history, f, indent=2)

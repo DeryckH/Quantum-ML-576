@@ -8,7 +8,7 @@ Four-qubit variational classifier for the Wisconsin Breast Cancer dataset. The s
 conda create -n quantum-ml python=3.11
 conda activate quantum-ml
 pip install qiskit qiskit-aer qiskit-machine-learning qiskit-ibm-runtime
-pip install torch scikit-learn pandas numpy matplotlib tensorboard
+pip install torch scikit-learn pandas numpy tensorboard
 ```
 
 ## Local training
@@ -22,19 +22,32 @@ python run_vqnn.py --draw --depth 2
 
 The default estimator is **Qiskit Aer in ideal statevector mode**, not an IBM QPU. Pass `--simulator statevector` to compare with Qiskit's reference StatevectorEstimator. `run_vqnn.py` saves `results/<config>.pt` (the best epoch by validation accuracy, breaking ties by validation loss) and `results/<config>_history.json` (training/validation metrics, timings, classical MLP baseline). All runs use the same four scaled PCA features for the VQNN and MLP. Set `--seed` to reproduce splits and initialization; `--no-baseline` skips the MLP. Only after choosing configurations, use `--evaluate-test` to include held-out test metrics. Never rank configurations using the test set.
 
-## Live training view (TensorBoard)
+## TensorBoard for the full experiment
 
-`run_vqnn.py` and `sweep.py` log every run to TensorBoard under `runs/<config>_<timestamp>/` (change with `--logdir`, disable with `--logdir ''`). In a second terminal:
+From the repository directory, run the default grid of 12 VQNN configurations for 30 epochs each and one classical MLP on the same preprocessed splits. The command saves results and TensorBoard logs in separate folders on your Desktop. The thread limits work around the documented OpenMP crash on macOS.
 
 ```bash
-tensorboard --logdir runs   # then open http://localhost:6006
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python sweep.py \
+  --evaluate-test \
+  --out "$HOME/Desktop/Quantum ML Full Experiment/results" \
+  --logdir "$HOME/Desktop/Quantum ML Full Experiment/runs"
 ```
 
-Graphs update after each epoch: `loss/train`, `loss/val`, `accuracy/val`, and `time/epoch_s`. The **HParams** tab lists each run's depth, entanglement, and learning rate next to its best validation accuracy and total training time, which is handy for comparing sweep configurations. `runs/` is git-ignored; clear it before a fresh sweep so old test runs don't clutter the comparison.
+In a second terminal, start TensorBoard and open http://localhost:6006.
+
+```bash
+tensorboard --logdir "$HOME/Desktop/Quantum ML Full Experiment/runs"
+```
+
+- **Scalars** shows training loss (`loss/train`), validation loss (`loss/val`), validation accuracy (`accuracy/val`), and epoch time (`time/epoch_s`). Each run adds one point per epoch. A one-epoch smoke test shows dots, and a multi-epoch run shows curves.
+- **HParams** compares model settings alongside validation loss, accuracy, and total training time. The `classical_mlp` run records its scores after fitting. Shared summary scalars appear under `final/`, with one point per run.
+- **Held-out scores** for the two validation-selected VQNNs and the MLP appear under `final/` when you pass `--evaluate-test`. The same scores are stored in `sweep_summary.json` and `mlp_baseline.json`.
+
+Each invocation gets a fresh TensorBoard group. Use a new `--out` folder to preserve prior JSON and checkpoints. Pass `--logdir ''` to disable TensorBoard.
 
 ## Sweep
 
-The proposed sweep is depth 1–3, entanglement `none` or `linear`, learning rate 0.01 or 0.001. `circular` is available as an extra for single runs. Run the 12-configuration grid (potentially hours on CPU) with `python sweep.py --epochs 30`; it ranks by **validation** accuracy (ties broken by loss), saves all weights/history and writes `results/sweep_summary.json` with the top two. To test the workflow cheaply first: `python sweep.py --depths 1 --entanglements none --learning-rates 0.01 --epochs 1`. Only use `--evaluate-test` when ready to evaluate the two selected configurations; it never tests the rest. Static plots are not yet implemented; use TensorBoard (above) for training curves. The model uses an angle feature map, trainable RY/RZ gates, individual Z observables, a trainable classical linear readout, BCE loss, and Adam.
+The grid covers depths 1–3, entanglement `none` or `linear`, and learning rates 0.01 or 0.001. `circular` is available for single runs. The sweep ranks VQNNs by validation accuracy, breaking ties by lower validation loss. It saves each VQNN's checkpoint and per-epoch history, the ranked summary, and the MLP's loss, accuracy, and training time. The full sweep can take hours on CPU. For a quick check, use `--depths 1 --entanglements none linear --learning-rates 0.01 --epochs 1 --out results/smoke`. Omit `--evaluate-test` for a validation-only run.
 
 ## Fixed-weight layout and noise study
 
