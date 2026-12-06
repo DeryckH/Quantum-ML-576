@@ -1,0 +1,226 @@
+[
+  {
+    "rank": 1,
+    "name": "d3_linear_lr0.01",
+    "best_epoch": 9,
+    "val_accuracy": 0.9411764740943909,
+    "val_loss": 0.2259097844362259,
+    "config": {
+      "depth": 3,
+      "entanglement": "linear",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 28,
+    "total_train_time_s": 515.430530749989,
+    "test": {
+      "loss": 0.222478449344635,
+      "accuracy": 0.9186046719551086
+    }
+  },
+  {
+    "rank": 2,
+    "name": "d3_none_lr0.01",
+    "best_epoch": 9,
+    "val_accuracy": 0.9411764740943909,
+    "val_loss": 0.33786413073539734,
+    "config": {
+      "depth": 3,
+      "entanglement": "none",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 28,
+    "total_train_time_s": 467.4726672079996,
+    "test": {
+      "loss": 0.3417932689189911,
+      "accuracy": 0.8720930218696594
+    }
+  },
+  {
+    "rank": 3,
+    "name": "d2_linear_lr0.01",
+    "best_epoch": 7,
+    "val_accuracy": 0.9176470637321472,
+    "val_loss": 0.3122330904006958,
+    "config": {
+      "depth": 2,
+      "entanglement": "linear",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 20,
+    "total_train_time_s": 304.5928847920004
+  },
+  {
+    "rank": 4,
+    "name": "d1_linear_lr0.01",
+    "best_epoch": 10,
+    "val_accuracy": 0.8941176533699036,
+    "val_loss": 0.2868398129940033,
+    "config": {
+      "depth": 1,
+      "entanglement": "linear",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 12,
+    "total_train_time_s": 145.49499637499684
+  },
+  {
+    "rank": 5,
+    "name": "d1_none_lr0.01",
+    "best_epoch": 10,
+    "val_accuracy": 0.8352941274642944,
+    "val_loss": 0.47293907403945923,
+    "config": {
+      "depth": 1,
+      "entanglement": "none",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 12,
+    "total_train_time_s": 137.7256629159965
+  },
+  {
+    "rank": 6,
+    "name": "d3_linear_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.7882353067398071,
+    "val_loss": 0.5684027671813965,
+    "config": {
+      "depth": 3,
+      "entanglement": "linear",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 28,
+    "total_train_time_s": 517.0849489999964
+  },
+  {
+    "rank": 7,
+    "name": "d2_none_lr0.01",
+    "best_epoch": 8,
+    "val_accuracy": 0.729411780834198,
+    "val_loss": 0.5881104469299316,
+    "config": {
+      "depth": 2,
+      "entanglement": "none",
+      "learning_rate": 0.01,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 20,
+    "total_train_time_s": 280.87201258399
+  },
+  {
+    "rank": 8,
+    "name": "d3_none_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.6941176652908325,
+    "val_loss": 0.593938946723938,
+    "config": {
+      "depth": 3,
+      "entanglement": "none",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 28,
+    "total_train_time_s": 467.36187729099765
+  },
+  {
+    "rank": 9,
+    "name": "d2_none_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.5058823823928833,
+    "val_loss": 0.7311641573905945,
+    "config": {
+      "depth": 2,
+      "entanglement": "none",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 20,
+    "total_train_time_s": 280.6161390829948
+  },
+  {
+    "rank": 10,
+    "name": "d2_linear_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.42352941632270813,
+    "val_loss": 0.6937845349311829,
+    "config": {
+      "depth": 2,
+      "entanglement": "linear",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 20,
+    "total_train_time_s": 305.9223825420049
+  },
+  {
+    "rank": 11,
+    "name": "d1_linear_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.4117647111415863,
+    "val_loss": 0.7264379858970642,
+    "config": {
+      "depth": 1,
+      "entanglement": "linear",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 12,
+    "total_train_time_s": 145.11220050000702
+  },
+  {
+    "rank": 12,
+    "name": "d1_none_lr0.001",
+    "best_epoch": 10,
+    "val_accuracy": 0.3176470696926117,
+    "val_loss": 0.7910428047180176,
+    "config": {
+      "depth": 1,
+      "entanglement": "none",
+      "learning_rate": 0.001,
+      "epochs": 10,
+      "batch_size": 32,
+      "n_qubits": 4,
+      "seed": 42
+    },
+    "num_quantum_params": 12,
+    "total_train_time_s": 138.11200354200264
+  }
+]
