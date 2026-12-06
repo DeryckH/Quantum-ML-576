@@ -22,19 +22,7 @@ python run_vqnn.py --draw --depth 2
 
 The default estimator is **Qiskit Aer in ideal statevector mode**, not an IBM QPU. Pass `--simulator statevector` to compare with Qiskit's reference StatevectorEstimator. `run_vqnn.py` saves `results/<config>.pt` (the best epoch by validation accuracy, breaking ties by validation loss) and `results/<config>_history.json` (training/validation metrics, timings, classical MLP baseline). All runs use the same four scaled PCA features for the VQNN and MLP. Set `--seed` to reproduce splits and initialization; `--no-baseline` skips the MLP. Only after choosing configurations, use `--evaluate-test` to include held-out test metrics. Never rank configurations using the test set.
 
-## Live training view (TensorBoard)
-
-`run_vqnn.py` and `sweep.py` log every run to TensorBoard under `runs/<config>_<timestamp>/` (change with `--logdir`, disable with `--logdir ''`). In a second terminal:
-
-```bash
-tensorboard --logdir runs   # then open http://localhost:6006
-```
-
-Graphs update after each epoch: `loss/train`, `loss/val`, `accuracy/val`, and `time/epoch_s`. The **HParams** tab lists each run's depth, entanglement, and learning rate next to its best validation accuracy and total training time, which is handy for comparing sweep configurations. `runs/` is git-ignored; clear it before a fresh sweep so old test runs don't clutter the comparison.
-
-## Sweep
-
-The proposed sweep is depth 1–3, entanglement `none` or `linear`, learning rate 0.01 or 0.001. `circular` is available as an extra for single runs. Run the 12-configuration grid (potentially hours on CPU) with `python sweep.py --epochs 30`; it ranks by **validation** accuracy (ties broken by loss), saves all weights/history and writes `results/sweep_summary.json` with the top two. To test the workflow cheaply first: `python sweep.py --depths 1 --entanglements none --learning-rates 0.01 --epochs 1`. Only use `--evaluate-test` when ready to evaluate the two selected configurations; it never tests the rest. Static plots are not yet implemented; use TensorBoard (above) for training curves. The model uses an angle feature map, trainable RY/RZ gates, individual Z observables, a trainable classical linear readout, BCE loss, and Adam.
+The proposed sweep is depth 1–3, entanglement `none` or `linear`, learning rate 0.01 or 0.001. `circular` is available as an extra for single runs. Run the 12-configuration grid (potentially hours on CPU) with `python sweep.py --epochs 30`; it ranks by **validation** accuracy (ties broken by loss), saves all weights/history and writes `results/sweep_summary.json` with the top two. To test the workflow cheaply first: `python sweep.py --depths 1 --entanglements none --learning-rates 0.01 --epochs 1`. Only use `--evaluate-test` when ready to evaluate the two selected configurations; it never tests the rest. Plots are not yet implemented. The model uses an angle feature map, trainable RY/RZ gates, individual Z observables, a trainable classical linear readout, BCE loss, and Adam.
 
 ## Fixed-weight layout and noise study
 

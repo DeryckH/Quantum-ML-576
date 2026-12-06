@@ -177,25 +177,13 @@ def evaluate(model: VQNN, X, y) -> dict:
 
 
 def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None,
-               precision=None, verbose: bool = True,
-               log_dir: str | None = None) -> tuple[VQNN, dict]:
+               precision=None, verbose: bool = True) -> tuple[VQNN, dict]:
     """Train one configuration. Returns (model, history).
 
     history has per-epoch train_loss, val_loss, val_accuracy, epoch_time_s,
     plus the config and total training time — everything Derek's sweep needs
     to compare configs on accuracy, convergence, and compute cost.
-
-    log_dir : if set, write live TensorBoard scalars to
-              <log_dir>/<config name>_<timestamp>/ (view with
-              `tensorboard --logdir <log_dir>`).
     """
-    writer = None
-    if log_dir:
-        from torch.utils.tensorboard import SummaryWriter  # optional dependency
-        run_dir = f"{log_dir}/{config.name()}_{time.strftime('%Y%m%d-%H%M%S')}"
-        writer = SummaryWriter(run_dir)
-        if verbose:
-            print(f"TensorBoard logs: {run_dir}")
     model = VQNN(config, estimator=estimator, pass_manager=pass_manager,
                  precision=precision)
     opt = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
@@ -236,13 +224,6 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
             best_score = score
             best_state = deepcopy(model.state_dict())
             history["best_epoch"] = epoch + 1
-        if writer is not None:
-            step = epoch + 1
-            writer.add_scalar("loss/train", history["train_loss"][-1], step)
-            writer.add_scalar("loss/val", val["loss"], step)
-            writer.add_scalar("accuracy/val", val["accuracy"], step)
-            writer.add_scalar("time/epoch_s", epoch_time, step)
-            writer.flush()  # so TensorBoard shows each epoch as it finishes
         if verbose:
             print(f"[{config.name()}] epoch {epoch + 1:3d}/{config.epochs} "
                   f"train_loss={history['train_loss'][-1]:.4f} "
@@ -250,14 +231,6 @@ def train_vqnn(config: VQNNConfig, data: dict, estimator=None, pass_manager=None
                   f"({epoch_time:.1f}s)")
 
     history["total_train_time_s"] = time.perf_counter() - t_start
-    if writer is not None:
-        writer.add_hparams(
-            {k: v for k, v in asdict(config).items()},
-            {"hparam/best_val_accuracy": max(history["val_accuracy"]),
-             "hparam/total_train_time_s": history["total_train_time_s"]},
-            run_name=".",
-        )
-        writer.close()
     model.load_state_dict(best_state)  # freeze validation-selected weights before testing
     return model, history
 

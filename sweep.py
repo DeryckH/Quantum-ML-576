@@ -1,11 +1,6 @@
 """Run the proposal's VQNN grid and select two configurations on validation data.
 
 Default is the full 3 x 2 x 2 grid; training can take a long time on a CPU.
-Each configuration logs live curves to TensorBoard under --logdir (default runs/):
-    tensorboard --logdir runs
-
-On macOS the run may crash with an OpenMP segfault ("OMP: Error #178");
-see the known-issue note in run_vqnn.py.
 """
 
 import argparse
@@ -29,9 +24,6 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=Path, default=Path("results"))
-    parser.add_argument("--logdir", default="runs",
-                        help="TensorBoard log directory (view live with `tensorboard --logdir runs`); "
-                             "pass '' to disable")
     parser.add_argument("--evaluate-test", action="store_true",
                         help="evaluate test set for top two only, after validation selection")
     args = parser.parse_args()
@@ -48,8 +40,7 @@ def main():
     for depth, entanglement, lr in product(args.depths, args.entanglements, args.learning_rates):
         config = VQNNConfig(depth=depth, entanglement=entanglement, learning_rate=lr,
                             epochs=args.epochs, batch_size=args.batch_size, seed=args.seed)
-        model, history = train_vqnn(config, data, estimator=estimator, precision=0,
-                                    log_dir=args.logdir or None)
+        model, history = train_vqnn(config, data, estimator=estimator, precision=0)
         best = history["best_epoch"] - 1
         entries.append((history["val_accuracy"][best], -history["val_loss"][best],
                         model, history))
