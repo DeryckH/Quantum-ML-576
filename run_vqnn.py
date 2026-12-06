@@ -16,10 +16,9 @@ import argparse
 import os
 
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
+from sklearn.neural_network import MLPClassifier
 
-from classical_mlp import train_mlp
 from data import load_data
-from experiment_logging import experiment_log_dir, log_mlp_results, log_vqnn_results, open_writer
 from vqnn import ENTANGLEMENTS, VQNNConfig, build_circuit, evaluate, save_history, save_model, train_vqnn
 
 
@@ -32,7 +31,6 @@ def main():
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", default="results")
-    p.add_argument("--logdir", default="runs", help="TensorBoard log root; pass '' to disable")
     p.add_argument("--simulator", choices=("aer", "statevector"), default="aer",
                    help="Aer ideal simulator (default), or Qiskit reference statevector")
     p.add_argument("--no-baseline", action="store_true", help="skip classical MLP comparison")
@@ -60,23 +58,25 @@ def main():
             "backend_options": {"method": "statevector"},
             "run_options": {"seed_simulator": config.seed},
         })
-    log_dir = experiment_log_dir(args.logdir, "single")
-    run_log = log_dir / config.name() if log_dir is not None else None
-    with open_writer(run_log) as writer:
-        model, history = train_vqnn(config, data, estimator=estimator, precision=0.0,
-                                    writer=writer)
+    model, history = train_vqnn(config, data, estimator=estimator, precision=0.0)
     history["simulator"] = args.simulator
     print(f"\nSelected epoch {history['best_epoch']}; "
           f"train time {history['total_train_time_s']:.1f}s")
-    test = None
     if args.evaluate_test:
         test = evaluate(model, data["X_test"], data["y_test"])
         history["test_loss"], history["test_accuracy"] = test["loss"], test["accuracy"]
         print(f"Test accuracy: {test['accuracy']:.3f} (loss {test['loss']:.4f})")
-    log_vqnn_results(run_log, history, test)
     if not args.no_baseline:
-        history["classical_mlp"] = train_mlp(config.seed, evaluate_test=args.evaluate_test)
-        log_mlp_results(log_dir, history["classical_mlp"])
+        baseline = MLPClassifier(hidden_layer_sizes=(8,), solver="lbfgs", max_iter=1000,
+                                 random_state=config.seed)
+        baseline.fit(data["X_train"], data["y_train"])
+        history["classical_mlp"] = {
+            "val_accuracy": float(baseline.score(data["X_val"], data["y_val"])),
+        }
+        if args.evaluate_test:
+            history["classical_mlp"]["test_accuracy"] = float(
+                baseline.score(data["X_test"], data["y_test"])
+            )
         print(f"Classical MLP: {history['classical_mlp']}")
 
     os.makedirs(args.out, exist_ok=True)

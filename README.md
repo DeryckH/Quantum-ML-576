@@ -22,29 +22,7 @@ python run_vqnn.py --draw --depth 2
 
 The default estimator is **Qiskit Aer in ideal statevector mode**, not an IBM QPU. Pass `--simulator statevector` to compare with Qiskit's reference StatevectorEstimator. `run_vqnn.py` saves `results/<config>.pt` (the best epoch by validation accuracy, breaking ties by validation loss) and `results/<config>_history.json` (training/validation metrics, timings, classical MLP baseline). All runs use the same four scaled PCA features for the VQNN and MLP. Set `--seed` to reproduce splits and initialization; `--no-baseline` skips the MLP. Only after choosing configurations, use `--evaluate-test` to include held-out test metrics. Never rank configurations using the test set.
 
-## Full local experiment
-
-```bash
-python sweep.py --evaluate-test --out results/full_experiment
-```
-
-The default grid trains 12 VQNNs for 30 epochs each using depths 1–3, entanglement `none` or `linear`, and learning rates 0.01 or 0.001. It also trains one classical MLP using the same preprocessed training split. The full sweep can take hours on CPU. Omit `--evaluate-test` for a validation-only run. With that flag, the sweep evaluates the two validation-selected VQNNs and the MLP on the held-out test split.
-
-The output directory contains a checkpoint and per-epoch history for each VQNN, a validation-ranked `sweep_summary.json` with configuration details, and `mlp_baseline.json` with the baseline's settings, loss, accuracy, and training time. Use a distinct output directory for each experiment to preserve prior results.
-
-For a quick check, run `python sweep.py --depths 1 --entanglements none --learning-rates 0.01 --epochs 1 --out results/smoke`. The VQNN uses an angle feature map, trainable RY/RZ gates, individual Z observables, a trainable classical linear readout, BCE loss, and Adam. Circular entanglement is available for single runs.
-
-## TensorBoard
-
-`sweep.py` and `run_vqnn.py` write TensorBoard events under `runs/` by default. Start the dashboard in a second terminal and open http://localhost:6006.
-
-```bash
-tensorboard --logdir runs
-```
-
-Each invocation creates a separate log group containing its VQNN runs and the `classical_mlp` baseline. VQNN loss, validation accuracy, and epoch time update during training. Use the HParams tab or the shared `final/` scalars to compare validation loss, accuracy, and training time. The MLP uses L-BFGS and reports scores after fitting. Held-out scores appear when you pass `--evaluate-test`.
-
-Use `--logdir PATH` to select a different root or `--logdir ''` to disable logging. On macOS, prefix the training command with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` if Aer crashes with an OpenMP error.
+The proposed sweep is depth 1–3, entanglement `none` or `linear`, learning rate 0.01 or 0.001. `circular` is available as an extra for single runs. Run the 12-configuration grid (potentially hours on CPU) with `python sweep.py --epochs 30`; it ranks by **validation** accuracy (ties broken by loss), saves all weights/history and writes `results/sweep_summary.json` with the top two. To test the workflow cheaply first: `python sweep.py --depths 1 --entanglements none --learning-rates 0.01 --epochs 1`. Only use `--evaluate-test` when ready to evaluate the two selected configurations; it never tests the rest. Plots are not yet implemented. The model uses an angle feature map, trainable RY/RZ gates, individual Z observables, a trainable classical linear readout, BCE loss, and Adam.
 
 ## Fixed-weight layout and noise study
 

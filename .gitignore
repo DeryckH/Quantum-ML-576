@@ -12,5 +12,4 @@ __pycache__/
 CLAUDE.md
 qiskit-ibm.json
 results/
-runs/
 weights/
