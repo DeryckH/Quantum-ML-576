@@ -1,7 +1,7 @@
 """Find representative connected 4-qubit chains on an IBM backend.
 
 Just run this, no arguments, to get five qubit subsets from IBM Kingston.
-Change line 105 for a different backend.  Output is a text file.
+Change line 105 for a different backend. Output is saved under layout_rankings/.
 """
 
 from itertools import combinations
@@ -118,7 +118,9 @@ def main():
             selected.append(item)
 
     timestamp = datetime.now().astimezone()
-    filename = f"layout_ranking_{timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
+    output_dir = Path("layout_rankings")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"layout_ranking_{timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
 
     lines = [
         f"Four-Qubit Layout Ranking: {backend.name}",
@@ -168,8 +170,8 @@ def main():
         "",
     ])
 
-    Path(filename).write_text("\n".join(lines), encoding="utf-8")
-    print(f"Saved {len(selected)} layouts to {filename}")
+    output_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Saved {len(selected)} layouts to {output_path}")
 
 
 if __name__ == "__main__":
