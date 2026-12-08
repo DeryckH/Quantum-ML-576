@@ -1,13 +1,25 @@
 """Find representative connected 4-qubit chains on an IBM backend.
 
 Just run this, no arguments, to get five qubit subsets from IBM Kingston.
-Change line 105 for a different backend. Output is saved under layout_rankings/.
+Use --additional with repeated --exclude Q0,Q1,Q2,Q3 options to find new layouts.
+Output is saved under layout_rankings/.
 """
 
+import argparse
 from itertools import combinations
 from qiskit_ibm_runtime import QiskitRuntimeService
 from datetime import datetime
 from pathlib import Path
+
+
+def parse_chain(text):
+    try:
+        chain = tuple(int(part) for part in text.split(","))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("chain must contain four comma-separated qubit IDs") from exc
+    if len(chain) != 4 or len(set(chain)) != 4 or any(qubit < 0 for qubit in chain):
+        raise argparse.ArgumentTypeError("chain must contain four distinct, nonnegative qubit IDs")
+    return min(chain, tuple(reversed(chain)))
 
 
 def get_readout_error(backend, qubit):
@@ -101,7 +113,38 @@ def rank_chains(backend):
     return sorted(ranked, key=lambda item: item["score"])
 
 
+def select_additional_chains(ranked, exclusions):
+    rankable_chains = {item["chain"] for item in ranked}
+    unknown_exclusions = set(exclusions) - rankable_chains
+    if unknown_exclusions:
+        formatted = ", ".join(str(list(chain)) for chain in sorted(unknown_exclusions))
+        raise ValueError(f"excluded chains are not rankable on this backend: {formatted}")
+
+    remaining = [item for item in ranked if item["chain"] not in exclusions]
+    if len(remaining) < 5:
+        raise ValueError(
+            f"need at least 5 rankable, non-excluded chains; found {len(remaining)}"
+        )
+
+    best = remaining[:2]
+    middle_pool = remaining[2:]
+    middle_start = max(0, min(len(middle_pool) // 2 - 1, len(middle_pool) - 3))
+    return best + middle_pool[middle_start:middle_start + 3]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--additional", action="store_true",
+                        help="find 2 best and 3 median-ranked chains after exclusions")
+    parser.add_argument("--exclude", type=parse_chain, action="append", default=[],
+                        metavar="Q0,Q1,Q2,Q3",
+                        help="previously tested chain to skip; repeat for each chain")
+    args = parser.parse_args()
+    if args.additional and not args.exclude:
+        parser.error("--additional requires at least one --exclude chain")
+    if args.exclude and not args.additional:
+        parser.error("--exclude can only be used with --additional")
+
     backend_name = "ibm_kingston"  # since this is probably what we're using, might as well
     backend = QiskitRuntimeService().backend(backend_name)
 
@@ -109,13 +152,29 @@ def main():
     if not ranked:
         raise RuntimeError("No four-qubit chains with complete calibration data.")
 
-    # Select three best, one median, and one worst layout.
-    indices = [0, 1, 2, len(ranked) // 2, len(ranked) - 1]
-    selected = []
-    for index in indices:
-        item = ranked[index]
-        if item["chain"] not in [x["chain"] for x in selected]:
-            selected.append(item)
+    if args.additional:
+        try:
+            selected = select_additional_chains(ranked, set(args.exclude))
+        except ValueError as exc:
+            parser.error(str(exc))
+        selection_reasons = (
+            ["Best remaining candidate"] * 2
+            + ["Middle-tier candidate (centered around median)"] * 3
+        )
+    else:
+        # Select three best, one median, and one worst layout.
+        indices = [0, 1, 2, len(ranked) // 2, len(ranked) - 1]
+        selected = []
+        for index in indices:
+            item = ranked[index]
+            if item["chain"] not in [x["chain"] for x in selected]:
+                selected.append(item)
+        selection_reasons = [
+            "Best-calibrated candidate" if i < 3
+            else "Poor-calibration comparison" if i == len(selected) - 1
+            else "Middle-of-the-pack comparison"
+            for i in range(len(selected))
+        ]
 
     timestamp = datetime.now().astimezone()
     output_dir = Path("layout_rankings")
@@ -126,21 +185,20 @@ def main():
         f"Four-Qubit Layout Ranking: {backend.name}",
         f"Generated: {timestamp.isoformat()}",
         f"Calibrated four-qubit chains found: {len(ranked)}",
-        "",
-        "SELECTED LAYOUTS",
-        "=" * 60,
+        f"Selection mode: {'additional' if args.additional else 'default'}",
         "",
     ]
+    if args.additional:
+        lines.extend([
+            f"Excluded chains: {len(set(args.exclude))}",
+            "Excluded: " + "; ".join(str(list(chain)) for chain in sorted(set(args.exclude))),
+            "",
+        ])
+    lines.extend(["SELECTED LAYOUTS", "=" * 60, ""])
 
     for i, item in enumerate(selected, 1):
         chain = list(item["chain"])
-
-        if i <= 3:
-            reason = "Best-calibrated candidate"
-        elif i == len(selected):
-            reason = "Poor-calibration comparison"
-        else:
-            reason = "Middle-of-the-pack comparison"
+        reason = selection_reasons[i - 1]
 
         lines.extend([
             f"{i}. Layout: {chain}",

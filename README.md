@@ -26,6 +26,8 @@ The proposed sweep is depth 1–3, entanglement `none` or `linear`, learning rat
 
 ## Fixed-weight layout and noise study
 
+`rank_layouts.py` saves ranked-chain reports under `layout_rankings/`. To find additional candidates, run it with `--additional` and repeat `--exclude Q0,Q1,Q2,Q3` for each already-tested chain. Reversed chain order is treated as the same exclusion. It selects the two best remaining chains, then three consecutive candidates centered around the median rank of the rest.
+
 ```bash
 python evaluate_layouts.py results/d1_linear_lr0.01.pt --samples 8
 # Optional custom connected groups on the local five-qubit fake backend:

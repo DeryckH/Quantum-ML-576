@@ -1,0 +1,62 @@
+Four-Qubit Layout Ranking: ibm_kingston
+Generated: 2026-12-07T23:53:14.849481-06:00
+Calibrated four-qubit chains found: 306
+Selection mode: additional
+
+Excluded chains: 10
+Excluded: [5, 6, 7, 8]; [8, 9, 10, 11]; [24, 25, 26, 27]; [57, 67, 68, 69]; [60, 61, 62, 63]; [68, 69, 78, 89]; [69, 78, 89, 88]; [137, 147, 146, 145]; [147, 148, 149, 150]; [149, 150, 151, 152]
+
+SELECTED LAYOUTS
+============================================================
+
+1. Layout: [3, 4, 5, 6]
+   Reason: Best remaining candidate
+   Combined error score: 3.0663%
+   Mean 2Q gate error: 0.2978%
+   Worst 2Q gate error: 0.4154%
+   Mean readout error: 0.5432%
+   Worst readout error: 0.9155%
+
+2. Layout: [148, 149, 150, 151]
+   Reason: Best remaining candidate
+   Combined error score: 3.0672%
+   Mean 2Q gate error: 0.2371%
+   Worst 2Q gate error: 0.3542%
+   Mean readout error: 0.5890%
+   Worst readout error: 0.8545%
+
+3. Layout: [63, 64, 65, 77]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.9023%
+   Mean 2Q gate error: 0.1933%
+   Worst 2Q gate error: 0.2102%
+   Mean readout error: 1.3306%
+   Worst readout error: 3.4790%
+
+4. Layout: [18, 31, 30, 29]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.9314%
+   Mean 2Q gate error: 0.1705%
+   Worst 2Q gate error: 0.2284%
+   Mean readout error: 1.3550%
+   Worst readout error: 2.1118%
+
+5. Layout: [6, 7, 8, 9]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.9942%
+   Mean 2Q gate error: 0.5780%
+   Worst 2Q gate error: 0.8722%
+   Mean readout error: 1.0651%
+   Worst readout error: 1.9775%
+
+COMMAND-LINE ARGUMENTS
+============================================================
+
+--hardware --backend ibm_kingston --layout 3,4,5,6 --layout 148,149,150,151 --layout 63,64,65,77 --layout 18,31,30,29 --layout 6,7,8,9
+
+NOTES
+============================================================
+Layouts are linear chains, listed in logical-qubit order.
+Error score is the sum of three 2Q gate errors and four readout errors.
+Calibration data reflects the backend properties available when this
+script was executed. It may change before hardware submission.

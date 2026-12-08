@@ -11,6 +11,7 @@ from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 
 from data import load_data
 from evaluate_layouts import log_hardware_result, parse_layout, validate_layout
+from rank_layouts import parse_chain, select_additional_chains
 from vqnn import VQNN, VQNNConfig, build_circuit, evaluate
 
 
@@ -40,6 +41,30 @@ class PipelineTests(unittest.TestCase):
             validate_layout(backend, parse_layout(text))
         with self.assertRaises(ValueError):
             validate_layout(backend, [0, 2, 3, 4])
+
+    def test_additional_chain_selection_excludes_and_centers_on_median(self):
+        ranked = [
+            {"chain": (qubit, qubit + 1, qubit + 2, qubit + 3), "score": qubit}
+            for qubit in range(10)
+        ]
+        excluded = {parse_chain("1,2,3,4"), parse_chain("0,1,2,3")}
+
+        selected = select_additional_chains(ranked, excluded)
+
+        self.assertEqual(
+            [item["chain"] for item in selected],
+            [(2, 3, 4, 5), (3, 4, 5, 6), (6, 7, 8, 9),
+             (7, 8, 9, 10), (8, 9, 10, 11)],
+        )
+        self.assertTrue(excluded.isdisjoint(item["chain"] for item in selected))
+
+    def test_additional_chain_selection_rejects_too_few_remaining(self):
+        ranked = [
+            {"chain": (qubit, qubit + 1, qubit + 2, qubit + 3), "score": qubit}
+            for qubit in range(5)
+        ]
+        with self.assertRaisesRegex(ValueError, "need at least 5"):
+            select_additional_chains(ranked, {parse_chain("0,1,2,3")})
 
     def test_hardware_results_append_to_csv(self):
         with tempfile.TemporaryDirectory() as directory:
