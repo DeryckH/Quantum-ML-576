@@ -40,6 +40,6 @@ For real hardware only after estimating costs and configuring IBM credentials, e
 python evaluate_layouts.py results/d1_linear_lr0.01.pt --hardware --backend BACKEND_NAME --layout Q0,Q1,Q2,Q3 --samples 8 --precision 0.1
 ```
 
-`--hardware` submits jobs to an IBM QPU and consumes your plan quota. Select valid connected qubit chains on the *same* backend; repeat `--layout` to compare groups on identical test samples. No QPU is contacted by default. Keep training on the simulator, budget shots and circuit executions before running, and treat hardware evaluation as optional if unavailable.
+`--hardware` submits jobs to an IBM QPU and consumes your plan quota. Select valid connected qubit chains on the *same* backend; repeat `--layout` to compare groups on identical test samples. Each successful layout evaluation appends the UTC timestamp, model name, backend, selected qubits, and test accuracy to `results/hardware_test_log.csv`. Override the location with `--log-file PATH`. No QPU is contacted by default. Keep training on the simulator, budget shots and circuit executions before running, and treat hardware evaluation as optional if unavailable.
 
 Run tests: `python -m unittest discover -s tests -v`.

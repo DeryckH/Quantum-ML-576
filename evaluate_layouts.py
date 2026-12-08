@@ -5,6 +5,9 @@ Real IBM hardware is only used when --hardware --backend NAME is explicitly set.
 """
 
 import argparse
+import csv
+from datetime import datetime, timezone
+from pathlib import Path
 
 from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
@@ -13,6 +16,29 @@ from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 
 from data import load_data
 from vqnn import evaluate, load_model
+
+
+def log_hardware_result(path, model_name, backend_name, layout, accuracy, sample_count, precision):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=("logged_at_utc", "model_name", "backend", "qubits",
+                        "sample_count", "precision", "test_accuracy"),
+        )
+        if write_header:
+            writer.writeheader()
+        writer.writerow({
+            "logged_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "model_name": model_name,
+            "backend": backend_name,
+            "qubits": ",".join(map(str, layout)),
+            "sample_count": sample_count,
+            "precision": precision,
+            "test_accuracy": accuracy,
+        })
 
 
 def parse_layout(text):
@@ -43,6 +69,8 @@ def main():
     parser.add_argument("--backend", help="IBM backend name (required with --hardware)")
     parser.add_argument("--precision", type=float, default=0.1,
                         help="target estimator precision on hardware (default: 0.1)")
+    parser.add_argument("--log-file", type=Path, default=Path("results/hardware_test_log.csv"),
+                        help="append IBM hardware results to this CSV file")
     args = parser.parse_args()
     if args.samples < 1 or args.precision <= 0:
         parser.error("samples and precision must be positive")
@@ -65,6 +93,7 @@ def main():
         validate_layout(backend, layout)
     # Load once without a backend to recover the original split seed and ideal result.
     ideal = load_model(args.checkpoint)
+    model_name = ideal.config.name()
     data = load_data(random_state=ideal.config.seed)
     count = min(args.samples, len(data["X_test"]))
     x, y = data["X_test"][:count], data["y_test"][:count]
@@ -84,7 +113,11 @@ def main():
             precision = 0.0
         model = load_model(args.checkpoint, estimator=estimator,
                            pass_manager=pm, precision=precision)
-        print(f"{backend.name} layout={layout}: {evaluate(model, x, y)}", flush=True)
+        result = evaluate(model, x, y)
+        print(f"{backend.name} layout={layout}: {result}", flush=True)
+        if args.hardware:
+            log_hardware_result(args.log_file, model_name, backend.name,
+                                layout, result["accuracy"], count, args.precision)
 
 
 if __name__ == "__main__":
