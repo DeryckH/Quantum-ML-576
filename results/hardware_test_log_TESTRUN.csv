@@ -1,0 +1,6 @@
+logged_at_utc,model_name,backend,qubits,sample_count,precision,test_accuracy
+2026-12-08T04:00:44+00:00,d3_linear_lr0.01,ibm_kingston,"57,67,68,69",8,0.1,0.875
+2026-12-08T04:00:52+00:00,d3_linear_lr0.01,ibm_kingston,"147,148,149,150",8,0.1,0.875
+2026-12-08T04:01:00+00:00,d3_linear_lr0.01,ibm_kingston,"69,78,89,88",8,0.1,0.75
+2026-12-08T04:01:08+00:00,d3_linear_lr0.01,ibm_kingston,"60,61,62,63",8,0.1,0.875
+2026-12-08T04:01:17+00:00,d3_linear_lr0.01,ibm_kingston,"137,147,146,145",8,0.1,0.75
