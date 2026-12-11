@@ -1,0 +1,58 @@
+Four-Qubit Layout Ranking: ibm_kingston
+Generated: 2026-12-07T22:11:52.294195-06:00
+Calibrated four-qubit chains found: 306
+
+SELECTED LAYOUTS
+============================================================
+
+1. Layout: [57, 67, 68, 69]
+   Reason: Best-calibrated candidate
+   Combined error score: 2.7001%
+   Mean 2Q gate error: 0.1635%
+   Worst 2Q gate error: 0.1920%
+   Mean readout error: 0.5524%
+   Worst readout error: 0.8545%
+
+2. Layout: [147, 148, 149, 150]
+   Reason: Best-calibrated candidate
+   Combined error score: 2.7497%
+   Mean 2Q gate error: 0.2167%
+   Worst 2Q gate error: 0.2930%
+   Mean readout error: 0.5249%
+   Worst readout error: 0.8545%
+
+3. Layout: [69, 78, 89, 88]
+   Reason: Best-calibrated candidate
+   Combined error score: 2.9355%
+   Mean 2Q gate error: 0.1850%
+   Worst 2Q gate error: 0.1947%
+   Mean readout error: 0.5951%
+   Worst readout error: 1.0742%
+
+4. Layout: [60, 61, 62, 63]
+   Reason: Middle-of-the-pack comparison
+   Combined error score: 5.7720%
+   Mean 2Q gate error: 0.2639%
+   Worst 2Q gate error: 0.3091%
+   Mean readout error: 1.2451%
+   Worst readout error: 3.4790%
+
+5. Layout: [137, 147, 146, 145]
+   Reason: Poor-calibration comparison
+   Combined error score: 253.3634%
+   Mean 2Q gate error: 66.7421%
+   Worst 2Q gate error: 100.0000%
+   Mean readout error: 13.2843%
+   Worst readout error: 49.6094%
+
+COMMAND-LINE ARGUMENTS
+============================================================
+
+--hardware --backend ibm_kingston --layout 57,67,68,69 --layout 147,148,149,150 --layout 69,78,89,88 --layout 60,61,62,63 --layout 137,147,146,145
+
+NOTES
+============================================================
+Layouts are linear chains, listed in logical-qubit order.
+Error score is the sum of three 2Q gate errors and four readout errors.
+Calibration data reflects the backend properties available when this
+script was executed. It may change before hardware submission.

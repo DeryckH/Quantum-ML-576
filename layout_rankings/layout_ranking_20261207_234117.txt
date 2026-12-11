@@ -1,0 +1,62 @@
+Four-Qubit Layout Ranking: ibm_kingston
+Generated: 2026-12-07T23:41:17.695194-06:00
+Calibrated four-qubit chains found: 306
+Selection mode: additional
+
+Excluded chains: 5
+Excluded: [57, 67, 68, 69]; [60, 61, 62, 63]; [69, 78, 89, 88]; [137, 147, 146, 145]; [147, 148, 149, 150]
+
+SELECTED LAYOUTS
+============================================================
+
+1. Layout: [68, 69, 78, 89]
+   Reason: Best remaining candidate
+   Combined error score: 2.9397%
+   Mean 2Q gate error: 0.1783%
+   Worst 2Q gate error: 0.1947%
+   Mean readout error: 0.6012%
+   Worst readout error: 1.0742%
+
+2. Layout: [149, 150, 151, 152]
+   Reason: Best remaining candidate
+   Combined error score: 3.0323%
+   Mean 2Q gate error: 0.2132%
+   Worst 2Q gate error: 0.3542%
+   Mean readout error: 0.5981%
+   Worst readout error: 0.8545%
+
+3. Layout: [8, 9, 10, 11]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.7846%
+   Mean 2Q gate error: 0.2314%
+   Worst 2Q gate error: 0.4279%
+   Mean readout error: 1.2726%
+   Worst readout error: 1.9775%
+
+4. Layout: [24, 25, 26, 27]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.8909%
+   Mean 2Q gate error: 0.2425%
+   Worst 2Q gate error: 0.3132%
+   Mean readout error: 1.2909%
+   Worst readout error: 1.5869%
+
+5. Layout: [5, 6, 7, 8]
+   Reason: Middle-tier candidate (centered around median)
+   Combined error score: 5.8918%
+   Mean 2Q gate error: 0.6700%
+   Worst 2Q gate error: 0.8722%
+   Mean readout error: 0.9705%
+   Worst readout error: 1.9775%
+
+COMMAND-LINE ARGUMENTS
+============================================================
+
+--hardware --backend ibm_kingston --layout 68,69,78,89 --layout 149,150,151,152 --layout 8,9,10,11 --layout 24,25,26,27 --layout 5,6,7,8
+
+NOTES
+============================================================
+Layouts are linear chains, listed in logical-qubit order.
+Error score is the sum of three 2Q gate errors and four readout errors.
+Calibration data reflects the backend properties available when this
+script was executed. It may change before hardware submission.
